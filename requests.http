@@ -1,0 +1,192 @@
+@baseUrl = http://localhost:8000
+@auth = Basic admin:admin_password_123
+
+### Health Check
+GET {{baseUrl}}/
+
+### ============================================
+### PROJECTS ENDPOINTS
+### ============================================
+
+### Create a new project
+POST {{baseUrl}}/projects
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "name": "Европа 2024",
+  "description": "Летний тур по Европе",
+  "start_date": "2024-07-01T00:00:00"
+}
+
+### Create project with places
+POST {{baseUrl}}/projects
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "name": "Чикаго - Музеи",
+  "description": "Полный тур по музеям Чикаго",
+  "start_date": "2024-06-01T00:00:00",
+  "places": [
+    {
+      "external_id": "129870",
+      "notes": "Знаменитый шедевр",
+      "visited": false
+    },
+    {
+      "external_id": "106819",
+      "notes": "Импрессионизм",
+      "visited": false
+    }
+  ]
+}
+
+### List all projects (paginated)
+GET {{baseUrl}}/projects?limit=10&offset=0
+Authorization: {{auth}}
+
+### List projects with limit 5
+GET {{baseUrl}}/projects?limit=5&offset=0
+Authorization: {{auth}}
+
+### Get single project
+GET {{baseUrl}}/projects/1
+Authorization: {{auth}}
+
+### Update project
+PUT {{baseUrl}}/projects/1
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "name": "Обновленное имя",
+  "description": "Обновленное описание",
+  "start_date": "2024-08-01T00:00:00"
+}
+
+### Delete project (only if no visited places)
+DELETE {{baseUrl}}/projects/1
+Authorization: {{auth}}
+
+### ============================================
+### PLACES ENDPOINTS
+### ============================================
+
+### Add a place to project
+POST {{baseUrl}}/projects/1/places
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "external_id": "129870",
+  "notes": "Обязательно к посещению",
+  "visited": false
+}
+
+### Add another place
+POST {{baseUrl}}/projects/1/places
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "external_id": "106819",
+  "notes": "Красивая картина",
+  "visited": false
+}
+
+### List all places in project (paginated)
+GET {{baseUrl}}/projects/1/places?limit=10&offset=0
+Authorization: {{auth}}
+
+### Get single place
+GET {{baseUrl}}/projects/1/places/1
+Authorization: {{auth}}
+
+### Update place - add notes
+PUT {{baseUrl}}/projects/1/places/1
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "notes": "Посетили! Очень впечатляющее место"
+}
+
+### Update place - mark as visited
+PUT {{baseUrl}}/projects/1/places/1
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "visited": true
+}
+
+### Update place - both notes and visited
+PUT {{baseUrl}}/projects/1/places/1
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "notes": "Отличное место!",
+  "visited": true
+}
+
+### Delete place from project
+DELETE {{baseUrl}}/projects/1/places/1
+Authorization: {{auth}}
+
+### ============================================
+### ERROR SCENARIOS
+### ============================================
+
+### Try to add place with invalid external_id
+POST {{baseUrl}}/projects/1/places
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "external_id": "99999999999",
+  "notes": "Это должно вызвать ошибку"
+}
+
+### Try to exceed max places (add 11th place)
+POST {{baseUrl}}/projects/1/places
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "external_id": "129870"
+}
+
+### Try to add duplicate place
+POST {{baseUrl}}/projects/1/places
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "external_id": "129870"
+}
+
+### Try to get non-existent project
+GET {{baseUrl}}/projects/9999
+Authorization: {{auth}}
+
+### Try to delete project with visited places
+DELETE {{baseUrl}}/projects/1
+Authorization: {{auth}}
+
+### ============================================
+### AUTHENTICATION TESTS
+### ============================================
+
+### Valid credentials - admin
+GET {{baseUrl}}/projects
+Authorization: Basic admin:admin_password_123
+
+### Valid credentials - user
+GET {{baseUrl}}/projects
+Authorization: Basic user:user_password_456
+
+### Invalid credentials
+GET {{baseUrl}}/projects
+Authorization: Basic wrong:credentials
